@@ -1,0 +1,49 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Python
+*.py text diff=python
+*.pyi text diff=python
+
+# Markdown
+*.md text diff=markdown
+
+# Config
+*.toml text
+*.yaml text
+*.yml text
+*.json text
+*.ini text
+*.cfg text
+
+# SQL
+*.sql text
+
+# Docker
+Dockerfile text
+docker-compose.yml text
+.dockerignore text
+
+# Shell
+*.sh text eol=lf
+*.bash text eol=lf
+
+# Windows
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.whl binary
+
+# Lock files — treat as binary to avoid noisy diffs
+uv.lock -diff linguist-generated=true
