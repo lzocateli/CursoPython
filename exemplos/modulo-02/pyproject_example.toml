@@ -1,0 +1,97 @@
+# =============================================================================
+# pyproject.toml — Configuração centralizada do projeto Python
+# =============================================================================
+# Equivalente ao .csproj (C#) ou pom.xml/build.gradle (Java).
+# Padrão PEP 621 — substitui setup.py, setup.cfg, requirements.txt.
+# Gerenciador recomendado: uv (rápido, resolve deps em Rust).
+
+[project]
+name = "order-api"
+version = "1.0.0"
+description = "API de pedidos — exemplo do curso Python para devs C#/Java"
+readme = "README.md"
+requires-python = ">=3.12"
+
+# Dependências de produção (equivalente a <PackageReference> no .csproj)
+dependencies = [
+    "fastapi>=0.115.0",          # Framework web async
+    "uvicorn[standard]>=0.32.0", # Servidor ASGI (como Kestrel para C#)
+    "pydantic>=2.10.0",          # Validação de dados (como FluentValidation)
+    "pydantic-settings>=2.6.0",  # Configuração tipada via variáveis de ambiente
+    "sqlalchemy>=2.0.36",        # ORM (como Entity Framework / Hibernate)
+    "alembic>=1.14.0",           # Migrations (como EF Migrations / Flyway)
+    "oracledb>=2.5.1",           # Driver Oracle
+    "httpx>=0.28.0",             # Cliente HTTP async (como HttpClient em C#)
+    "redis>=5.2.1",              # Cache distribuído
+    "azure-identity>=1.19.0",    # Autenticação Azure AD
+    "azure-keyvault-secrets>=4.9.0",  # Gerenciamento de secrets
+]
+
+# Grupos de dependência (equivalente a dev dependencies no .NET/Maven)
+# Instalar com: uv sync --group dev
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",             # Framework de testes (como xUnit/JUnit)
+    "pytest-asyncio>=0.24.0",    # Suporte a testes async
+    "pytest-cov>=6.0.0",         # Cobertura de código
+    "httpx>=0.28.0",             # TestClient do FastAPI usa httpx
+    "ruff>=0.8.0",               # Linter + formatter (substitui black, isort, flake8)
+    "mypy>=1.13.0",              # Checagem estática de tipos (como o compilador C#)
+]
+
+# =============================================================================
+# Ruff — Linter e Formatter ultrarrápido (escrito em Rust)
+# =============================================================================
+# Substitui: black (formatter) + isort (imports) + flake8 (linter)
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120              # Mais largo que o padrão 88 — melhor para monitores modernos
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes (variáveis não usadas, imports duplicados)
+    "I",    # isort (ordenação de imports)
+    "N",    # pep8-naming (convenções de nomes)
+    "UP",   # pyupgrade (modernizar sintaxe para Python 3.12+)
+    "B",    # flake8-bugbear (bugs comuns)
+    "SIM",  # flake8-simplify (simplificações de código)
+    "ASYNC",# flake8-async (erros comuns em código async)
+]
+ignore = [
+    "E501",  # line too long — já controlado pelo line-length do formatter
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["order_api"]  # Imports do próprio projeto vêm por último
+
+# =============================================================================
+# Pytest — Configuração de testes
+# =============================================================================
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]                # Pasta raiz dos testes
+asyncio_mode = "auto"                # Detecta testes async automaticamente
+addopts = [
+    "-v",                            # Verbose — mostra nome de cada teste
+    "--strict-markers",              # Falha se usar marker não registrado
+    "--tb=short",                    # Traceback curto (mais legível)
+    "--cov=src/order_api",           # Medir cobertura do código fonte
+    "--cov-report=term-missing",     # Mostrar linhas não cobertas no terminal
+]
+markers = [
+    "integration: testes de integração (requerem Docker)",
+    "slow: testes que demoram mais de 5 segundos",
+]
+
+# =============================================================================
+# Build system — necessário para 'uv build' ou 'pip install .'
+# =============================================================================
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.backends"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/order_api"]

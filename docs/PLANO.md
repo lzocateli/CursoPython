@@ -16,6 +16,7 @@
 > **Por que `$env:APPDATA`?** Manter os dados persistidos dos containers (SQL Server, Oracle, Redis, CloudBeaver) **fora da árvore do projeto** evita que dados binários pesados entrem no git, no build context do Docker e no indexador do VS Code. O `docker-compose.yml` usa a variável de ambiente `DATA_DIR` para resolver o caminho.
 >
 > Para criar a pasta de dados:
+>
 > ```powershell
 > New-Item -ItemType Directory -Path "$env:APPDATA\order-api\sqlserver",
 >     "$env:APPDATA\order-api\oracle",
@@ -993,9 +994,11 @@ GRANT CREATE PROCEDURE TO order_api;
 5. **Cache local de segredos** — evitar round-trips ao Azure em cada request
 6. **Integração com `pydantic-settings`** — `KeyVaultSettingsSource` customizado carrega segredos no startup
 7. **Fluxo completo**:
+
    ```
    App inicia → lê .env (creds SDK) → autentica no Azure → busca segredos do Key Vault → popula Settings
    ```
+
 8. **Separação de responsabilidades do `.env`**:
    - `.env` armazena APENAS credenciais do Service Principal para o SDK
    - Segredos da aplicação (connection strings, API keys) vivem APENAS no Key Vault
@@ -1321,12 +1324,14 @@ class ProductService:
 ### Scripts de Inicialização de Schema
 
 **SQL Server** (`scripts/sqlserver/init.sql`):
+
 - Cria database `ORDER_DB`
 - Cria schema `order_api` dentro de `ORDER_DB`
 - Cria login `order_api_user` e user mapeado com `DEFAULT_SCHEMA = order_api`
 - Concede `ALTER`, `INSERT`, `UPDATE`, `DELETE`, `SELECT`, `EXECUTE` apenas no schema `order_api`
 
 **Oracle** (`scripts/oracle/init.sql`):
+
 - Cria tablespace `ORDER_DATA`
 - Cria user `ORDER_API` (user = schema no Oracle) com quota no tablespace
 - Concede `CREATE SESSION`, `CREATE TABLE`, `CREATE SEQUENCE`, `CREATE VIEW`, `CREATE PROCEDURE`
@@ -1374,6 +1379,7 @@ ORDER_API_DB_PASSWORD=OrderApi!Str0ng
 ```
 
 **Fluxo em desenvolvimento:**
+
 1. Docker Compose lê `.env` para configurar containers (SA_PASSWORD, ORACLE_PASSWORD, etc.)
 2. Init scripts criam schemas e users nos bancos
 3. API inicia, lê `.env` (creds do Service Principal)
@@ -1382,6 +1388,7 @@ ORDER_API_DB_PASSWORD=OrderApi!Str0ng
 6. API está pronta para receber requests
 
 **Fluxo em produção:**
+
 - Managed Identity substitui as creds do `.env`
 - Connection strings e secrets vêm do Key Vault
 - Nenhum `.env` necessário
@@ -1602,6 +1609,7 @@ Após implementar o projeto completo, verificar:
 ## Pré-requisitos do Aluno
 
 ### Obrigatórios
+
 - **Windows 11** com **PowerShell 7+** (terminal padrão do curso)
 - Docker Desktop instalado e rodando
 - Python 3.12+ instalado
@@ -1610,6 +1618,7 @@ Após implementar o projeto completo, verificar:
 - VS Code (recomendado) com extensões Python e Docker
 
 ### Para módulos Azure (08 e 09)
+
 - Subscription Azure ativa
 - Azure Key Vault provisionado com segredos do projeto
 - Azure Application Insights provisionado
