@@ -25,7 +25,10 @@ async def lifespan(app: FastAPI):
     await init_db(settings)
     await init_redis(settings)
 
-    logger.info("Order API started", extra={"custom_dimensions": {"environment": settings.environment}})
+    logger.info(
+        "Order API started",
+        extra={"custom_dimensions": {"environment": settings.environment}},
+    )
 
     yield
 
@@ -68,4 +71,7 @@ async def health_check():
     except Exception as e:
         checks["redis"] = f"error: {e}"
 
-    return {"status": "healthy" if all(v == "ok" for v in checks.values()) else "degraded", "checks": checks}
+    return {
+        "status": "healthy" if all(v == "ok" for v in checks.values()) else "degraded",
+        "checks": checks,
+    }

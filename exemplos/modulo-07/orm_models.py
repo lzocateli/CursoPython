@@ -8,9 +8,9 @@ Todos os modelos usam o schema "order_api" via __table_args__.
 
 from datetime import datetime
 from decimal import Decimal
-from typing import List, Optional
+from typing import List
 
-from sqlalchemy import ForeignKey, String, Numeric, DateTime, Integer, func
+from sqlalchemy import DateTime, ForeignKey, Integer, Numeric, String, func
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
@@ -25,6 +25,7 @@ SCHEMA = "order_api"
 # --- Classe base declarativa (SQLAlchemy 2.0) ---
 class Base(DeclarativeBase):
     """Classe base que todas as entidades herdam."""
+
     pass
 
 

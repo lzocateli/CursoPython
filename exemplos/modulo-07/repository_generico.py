@@ -8,10 +8,9 @@ ProductRepository mostra como estender com consultas específicas.
 
 from typing import Generic, List, Optional, Type, TypeVar
 
+from orm_models import Base, Product
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from orm_models import Base, Product
 
 # TypeVar vinculado à classe Base do SQLAlchemy
 T = TypeVar("T", bound=Base)
@@ -37,7 +36,7 @@ class BaseRepository(Generic[T]):
     async def create(self, entity: T) -> T:
         """Persiste uma nova entidade e retorna com ID gerado."""
         self._session.add(entity)
-        await self._session.flush()   # gera o ID sem commitar
+        await self._session.flush()  # gera o ID sem commitar
         await self._session.refresh(entity)
         return entity
 
@@ -54,6 +53,7 @@ class BaseRepository(Generic[T]):
 
 
 # --- Repositório concreto com consultas específicas ---
+
 
 class ProductRepository(BaseRepository[Product]):
     """Repositório de produtos com busca por categoria."""

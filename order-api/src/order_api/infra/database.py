@@ -26,7 +26,9 @@ async def init_db(settings: Settings) -> None:
         pool_pre_ping=True,
         echo=settings.db_echo,
     )
-    _sqlserver_session_factory = async_sessionmaker(sqlserver_engine, expire_on_commit=False)
+    _sqlserver_session_factory = async_sessionmaker(
+        sqlserver_engine, expire_on_commit=False
+    )
 
     oracle_engine = create_async_engine(
         settings.oracle_url,
@@ -38,7 +40,10 @@ async def init_db(settings: Settings) -> None:
     )
     _oracle_session_factory = async_sessionmaker(oracle_engine, expire_on_commit=False)
 
-    logger.info("Database engines initialized", extra={"custom_dimensions": {"databases": "sqlserver,oracle"}})
+    logger.info(
+        "Database engines initialized",
+        extra={"custom_dimensions": {"databases": "sqlserver,oracle"}},
+    )
 
 
 async def close_db() -> None:

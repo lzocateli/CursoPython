@@ -7,12 +7,12 @@ Para devs vindos de C#/Java: Python é tipado dinamicamente,
 mas type hints permitem análise estática (mypy/pyright).
 """
 
-from typing import Optional, Union
 import time
 from functools import wraps
-
+from typing import Optional, Union
 
 # --- Type Hints (equivalente a genéricos em C#/Java) ---
+
 
 def buscar_usuario(id: int) -> Optional[dict[str, str]]:
     """Optional[X] = X | None — similar a Nullable<T> em C#."""
@@ -34,6 +34,7 @@ def processar_tags(tags: list[str]) -> dict[str, int]:
 
 # --- *args / **kwargs (parâmetros variádicos) ---
 
+
 def log_evento(mensagem: str, *contextos: str, **metadados: str) -> str:
     """*args captura posicionais extras; **kwargs captura nomeados extras."""
     partes = [mensagem]
@@ -45,8 +46,10 @@ def log_evento(mensagem: str, *contextos: str, **metadados: str) -> str:
 
 # --- Decorator (equivalente a atributos/annotations em C#/Java) ---
 
+
 def medir_tempo(func):
     """Decorator que mede o tempo de execução — padrão cross-cutting concern."""
+
     @wraps(func)  # preserva __name__ e __doc__ da função original
     def wrapper(*args, **kwargs):
         inicio = time.perf_counter()
@@ -54,26 +57,31 @@ def medir_tempo(func):
         duracao = time.perf_counter() - inicio
         print(f"⏱  {func.__name__} executou em {duracao:.4f}s")
         return resultado
+
     return wrapper
 
 
 # --- Closure (função que captura variáveis do escopo externo) ---
 
+
 def criar_multiplicador(fator: int):
     """Closure — 'fator' fica capturado no escopo da função interna."""
+
     def multiplicar(valor: int) -> int:
         return valor * fator
+
     return multiplicar
 
 
 # --- Comprehensions e Generators ---
+
 
 @medir_tempo
 def demonstrar_comprehensions() -> None:
     numeros = range(1, 11)
 
     # List comprehension — cria lista inteira na memória
-    quadrados = [n ** 2 for n in numeros if n % 2 == 0]
+    quadrados = [n**2 for n in numeros if n % 2 == 0]
     print(f"Quadrados pares: {quadrados}")
 
     # Dict comprehension
@@ -85,7 +93,7 @@ def demonstrar_comprehensions() -> None:
     print(f"Restos mod 3 (set): {restos}")
 
     # Generator expression — avaliação preguiçosa (lazy), sem alocar lista
-    soma_lazy = sum(n ** 2 for n in range(1_000_000))
+    soma_lazy = sum(n**2 for n in range(1_000_000))
     print(f"Soma lazy de 1M quadrados: {soma_lazy}")
 
 

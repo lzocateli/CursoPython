@@ -10,7 +10,6 @@ from order_api.config.settings import Settings
 from order_api.core.security import create_access_token, hash_password
 from order_api.main import app
 
-
 # ── Settings de teste ──
 
 
@@ -100,7 +99,12 @@ def mock_order_repo():
 def user_factory():
     """Factory para criar objetos User de teste."""
 
-    def _make(id: int = 1, email: str = "test@example.com", role: str = "user", is_active: bool = True):
+    def _make(
+        id: int = 1,
+        email: str = "test@example.com",
+        role: str = "user",
+        is_active: bool = True,
+    ):
         user = MagicMock()
         user.id = id
         user.email = email

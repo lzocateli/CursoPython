@@ -41,9 +41,14 @@ async def load_secrets(settings: Settings) -> None:
                 if secret.value:
                     setattr(settings, settings_attr, secret.value)
                     _cache[vault_name] = secret.value
-                    logger.info("Loaded secret from Key Vault", extra={"custom_dimensions": {"secret": vault_name}})
+                    logger.info(
+                        "Loaded secret from Key Vault",
+                        extra={"custom_dimensions": {"secret": vault_name}},
+                    )
             except Exception:
-                logger.warning("Secret '%s' not found in Key Vault — using default", vault_name)
+                logger.warning(
+                    "Secret '%s' not found in Key Vault — using default", vault_name
+                )
 
     finally:
         await client.close()

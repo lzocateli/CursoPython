@@ -15,15 +15,16 @@ from uuid import UUID, uuid4
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-
 # =============================================================================
 # CAMADA 1: Domain (Modelos e Schemas)
 # =============================================================================
 # Equivalente a Entities + DTOs em C#/Java
 
+
 @dataclass
 class Order:
     """Modelo de domínio — representa a entidade no "banco"."""
+
     customer_name: str
     total: float
     id: UUID = field(default_factory=uuid4)
@@ -33,12 +34,14 @@ class Order:
 
 class OrderCreate(BaseModel):
     """Schema de entrada — validação via Pydantic (como FluentValidation)."""
+
     customer_name: str = Field(min_length=2, max_length=100)
     total: float = Field(gt=0)
 
 
 class OrderResponse(BaseModel):
     """Schema de saída — controla o que é exposto na API."""
+
     id: UUID
     customer_name: str
     total: float
@@ -61,6 +64,7 @@ class OrderResponse(BaseModel):
 # CAMADA 2: Repository (Acesso a Dados)
 # =============================================================================
 # Equivalente a IRepository<T> + implementação com EF/Hibernate
+
 
 class OrderRepository:
     """Repositório in-memory — em produção usaria SQLAlchemy async."""
@@ -89,6 +93,7 @@ class OrderRepository:
 # CAMADA 3: Service (Regras de Negócio)
 # =============================================================================
 # Equivalente a Application Service — orquestra repositórios e regras
+
 
 class OrderService:
     """Serviço com regras de negócio — não conhece HTTP."""
@@ -134,11 +139,14 @@ class OrderService:
 
 _repo = OrderRepository()  # singleton (em produção: scoped via lifespan)
 
+
 def get_repo() -> OrderRepository:
     return _repo
 
+
 def get_service(repo: Annotated[OrderRepository, Depends(get_repo)]) -> OrderService:
     return OrderService(repo)
+
 
 ServiceDep = Annotated[OrderService, Depends(get_service)]
 

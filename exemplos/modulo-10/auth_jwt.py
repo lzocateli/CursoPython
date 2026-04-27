@@ -31,6 +31,7 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 # Funções de senha
 # ============================
 
+
 def hash_password(plain_password: str) -> str:
     """Gera o hash bcrypt de uma senha em texto puro."""
     return pwd_context.hash(plain_password)
@@ -44,6 +45,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 # ============================
 # Funções de token
 # ============================
+
 
 def _create_token(data: Dict[str, Any], expires_delta: timedelta) -> str:
     """Cria um JWT com payload e expiração."""
@@ -78,6 +80,7 @@ def decode_token(token: str) -> Dict[str, Any]:
 # Dependencies do FastAPI
 # ============================
 
+
 async def get_current_user(token: str = Depends(oauth2_scheme)) -> Dict[str, Any]:
     """
     Dependency que extrai o usuário atual do access token.
@@ -102,6 +105,7 @@ def require_role(allowed_roles: List[str]) -> Callable:
     Factory que cria uma dependency exigindo roles específicas.
     Uso: @router.get("/admin", dependencies=[Depends(require_role(["admin"]))])
     """
+
     async def role_checker(
         current_user: Dict[str, Any] = Depends(get_current_user),
     ) -> Dict[str, Any]:

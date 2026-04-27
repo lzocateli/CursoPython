@@ -20,4 +20,6 @@ class TimestampMixin:
     """Mixin que adiciona created_at e updated_at a qualquer modelo."""
 
     created_at: Mapped[datetime] = mapped_column(default=func.now())
-    updated_at: Mapped[datetime | None] = mapped_column(default=None, onupdate=func.now())
+    updated_at: Mapped[datetime | None] = mapped_column(
+        default=None, onupdate=func.now()
+    )

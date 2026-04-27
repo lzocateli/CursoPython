@@ -15,7 +15,9 @@ VALID_STATUSES = {"pending", "confirmed", "shipped", "delivered", "cancelled"}
 
 
 class OrderService:
-    def __init__(self, order_repo: OrderRepository, product_repo: ProductRepository) -> None:
+    def __init__(
+        self, order_repo: OrderRepository, product_repo: ProductRepository
+    ) -> None:
         self._order_repo = order_repo
         self._product_repo = product_repo
 
@@ -58,14 +60,22 @@ class OrderService:
 
         logger.info(
             "Order created",
-            extra={"custom_dimensions": {"order_id": order.id, "user_id": user_id, "total": total}},
+            extra={
+                "custom_dimensions": {
+                    "order_id": order.id,
+                    "user_id": user_id,
+                    "total": total,
+                }
+            },
         )
         return order
 
     async def get_by_id(self, order_id: int) -> Order | None:
         return await self._order_repo.get_with_items(order_id)
 
-    async def get_by_user(self, user_id: int, skip: int = 0, limit: int = 100) -> list[Order]:
+    async def get_by_user(
+        self, user_id: int, skip: int = 0, limit: int = 100
+    ) -> list[Order]:
         return await self._order_repo.get_by_user(user_id, skip=skip, limit=limit)
 
     async def get_all(self, skip: int = 0, limit: int = 100) -> tuple[list[Order], int]:
@@ -83,17 +93,24 @@ class OrderService:
 
         order = await self._order_repo.get(order_id)
         if not order:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pedido não encontrado")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Pedido não encontrado"
+            )
 
         if order.status == "cancelled":
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Pedido cancelado não pode ser alterado")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Pedido cancelado não pode ser alterado",
+            )
 
         order.status = new_status
         order = await self._order_repo.update(order)
 
         logger.info(
             "Order status updated",
-            extra={"custom_dimensions": {"order_id": order_id, "new_status": new_status}},
+            extra={
+                "custom_dimensions": {"order_id": order_id, "new_status": new_status}
+            },
         )
         return order
 
@@ -101,10 +118,15 @@ class OrderService:
         """Cancela um pedido e devolve estoque."""
         order = await self._order_repo.get_with_items(order_id)
         if not order:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pedido não encontrado")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Pedido não encontrado"
+            )
 
         if order.status == "cancelled":
-            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Pedido já está cancelado")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Pedido já está cancelado",
+            )
 
         # Devolve estoque
         for item in order.items:
@@ -115,5 +137,7 @@ class OrderService:
         order.status = "cancelled"
         order = await self._order_repo.update(order)
 
-        logger.info("Order cancelled", extra={"custom_dimensions": {"order_id": order_id}})
+        logger.info(
+            "Order cancelled", extra={"custom_dimensions": {"order_id": order_id}}
+        )
         return order

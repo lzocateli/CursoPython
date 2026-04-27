@@ -21,7 +21,9 @@ class OrderRepository(BaseRepository[Order]):
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def get_by_user(self, user_id: int, skip: int = 0, limit: int = 100) -> list[Order]:
+    async def get_by_user(
+        self, user_id: int, skip: int = 0, limit: int = 100
+    ) -> list[Order]:
         stmt = (
             select(Order)
             .options(selectinload(Order.items))
@@ -33,7 +35,9 @@ class OrderRepository(BaseRepository[Order]):
         result = await self._session.execute(stmt)
         return list(result.scalars().all())
 
-    async def get_by_status(self, status: str, skip: int = 0, limit: int = 100) -> list[Order]:
+    async def get_by_status(
+        self, status: str, skip: int = 0, limit: int = 100
+    ) -> list[Order]:
         stmt = (
             select(Order)
             .options(selectinload(Order.items))

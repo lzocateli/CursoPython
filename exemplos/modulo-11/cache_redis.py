@@ -6,8 +6,8 @@ decorator @cached para métodos de serviço, e exemplo de uso com
 ProductService incluindo invalidação ao atualizar dados.
 """
 
-import json
 import functools
+import json
 from typing import Any, Callable, Optional
 
 import redis.asyncio as redis
@@ -27,6 +27,7 @@ async def get_redis(url: str = "redis://localhost:6379/0") -> redis.Redis:
 # ============================
 # Funções básicas de cache
 # ============================
+
 
 async def get_cached(key: str) -> Optional[Any]:
     """Busca valor no cache. Retorna None se não existir."""
@@ -54,11 +55,13 @@ async def invalidate(pattern: str) -> int:
 # Decorator @cached
 # ============================
 
+
 def cached(prefix: str, ttl: int = 300) -> Callable:
     """
     Decorator para métodos async de serviço.
     Gera a chave no formato: prefix:arg1:arg2:...
     """
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -78,12 +81,14 @@ def cached(prefix: str, ttl: int = 300) -> Callable:
             return result
 
         return wrapper
+
     return decorator
 
 
 # ============================
 # Exemplo: ProductService
 # ============================
+
 
 class ProductService:
     """Serviço de produtos com cache-aside e invalidação."""

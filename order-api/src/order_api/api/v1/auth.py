@@ -12,7 +12,9 @@ from order_api.services.user_service import UserService
 router = APIRouter()
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED
+)
 async def register(
     data: UserCreate,
     service: UserService = Depends(get_user_service),
@@ -40,5 +42,7 @@ async def refresh_token(
     """Renova tokens a partir de um refresh token válido."""
     payload = decode_token(data.refresh_token, settings)
     if payload.get("type") != "refresh":
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token type inválido")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token type inválido"
+        )
     return await service.refresh(payload)

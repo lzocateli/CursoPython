@@ -4,7 +4,9 @@ import pytest
 from httpx import AsyncClient
 
 
-@pytest.mark.skip(reason="Requer stack completa (DB + Redis). Executar com docker compose up.")
+@pytest.mark.skip(
+    reason="Requer stack completa (DB + Redis). Executar com docker compose up."
+)
 class TestOrdersAPI:
     """Testes end-to-end dos endpoints de pedidos.
 
@@ -55,7 +57,9 @@ class TestOrdersAPI:
         assert response.status_code == 200
         assert response.json()["id"] == order_id
 
-    async def test_update_order_status_admin(self, async_client: AsyncClient, admin_token: str, auth_token: str):
+    async def test_update_order_status_admin(
+        self, async_client: AsyncClient, admin_token: str, auth_token: str
+    ):
         # Cria como user
         create_resp = await async_client.post(
             "/api/v1/orders",

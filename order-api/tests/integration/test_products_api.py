@@ -4,17 +4,26 @@ import pytest
 from httpx import AsyncClient
 
 
-@pytest.mark.skip(reason="Requer stack completa (DB + Redis). Executar com docker compose up.")
+@pytest.mark.skip(
+    reason="Requer stack completa (DB + Redis). Executar com docker compose up."
+)
 class TestProductsAPI:
     """Testes end-to-end dos endpoints de produtos.
 
     Pré-requisito: docker compose up (SQL Server + Redis rodando).
     """
 
-    async def test_create_product_as_admin(self, async_client: AsyncClient, admin_token: str):
+    async def test_create_product_as_admin(
+        self, async_client: AsyncClient, admin_token: str
+    ):
         response = await async_client.post(
             "/api/v1/products",
-            json={"name": "Widget", "price": 29.99, "stock": 100, "category": "hardware"},
+            json={
+                "name": "Widget",
+                "price": 29.99,
+                "stock": 100,
+                "category": "hardware",
+            },
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         assert response.status_code == 201
@@ -22,7 +31,9 @@ class TestProductsAPI:
         assert data["name"] == "Widget"
         assert data["price"] == 29.99
 
-    async def test_create_product_as_user_forbidden(self, async_client: AsyncClient, auth_token: str):
+    async def test_create_product_as_user_forbidden(
+        self, async_client: AsyncClient, auth_token: str
+    ):
         response = await async_client.post(
             "/api/v1/products",
             json={"name": "Forbidden", "price": 1.0, "stock": 1},

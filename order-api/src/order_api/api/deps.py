@@ -15,19 +15,24 @@ from order_api.services.order_service import OrderService
 from order_api.services.product_service import ProductService
 from order_api.services.user_service import UserService
 
-
 # ── Repositories ──
 
 
-async def get_user_repository(session: AsyncSession = Depends(get_db)) -> UserRepository:
+async def get_user_repository(
+    session: AsyncSession = Depends(get_db),
+) -> UserRepository:
     return UserRepository(session)
 
 
-async def get_product_repository(session: AsyncSession = Depends(get_db)) -> ProductRepository:
+async def get_product_repository(
+    session: AsyncSession = Depends(get_db),
+) -> ProductRepository:
     return ProductRepository(session)
 
 
-async def get_order_repository(session: AsyncSession = Depends(get_db)) -> OrderRepository:
+async def get_order_repository(
+    session: AsyncSession = Depends(get_db),
+) -> OrderRepository:
     return OrderRepository(session)
 
 

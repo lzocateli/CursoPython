@@ -1,6 +1,6 @@
 """Testes unitários — OrderService."""
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -13,7 +13,9 @@ def order_service(mock_order_repo, mock_product_repo):
     return OrderService(mock_order_repo, mock_product_repo)
 
 
-def _make_product(id: int = 1, price: float = 10.0, stock: int = 50, is_active: bool = True):
+def _make_product(
+    id: int = 1, price: float = 10.0, stock: int = 50, is_active: bool = True
+):
     p = MagicMock()
     p.id = id
     p.name = f"Product {id}"
@@ -24,7 +26,9 @@ def _make_product(id: int = 1, price: float = 10.0, stock: int = 50, is_active: 
 
 
 class TestOrderServiceCreate:
-    async def test_create_order_success(self, order_service, mock_order_repo, mock_product_repo):
+    async def test_create_order_success(
+        self, order_service, mock_order_repo, mock_product_repo
+    ):
         product = _make_product(id=1, price=25.0, stock=100)
         mock_product_repo.get.return_value = product
 
@@ -40,7 +44,9 @@ class TestOrderServiceCreate:
         assert result.id == 1
         mock_order_repo.create.assert_called_once()
 
-    async def test_create_order_product_not_found(self, order_service, mock_product_repo):
+    async def test_create_order_product_not_found(
+        self, order_service, mock_product_repo
+    ):
         mock_product_repo.get.return_value = None
 
         from fastapi import HTTPException
@@ -50,7 +56,9 @@ class TestOrderServiceCreate:
             await order_service.create(user_id=1, data=data)
         assert exc_info.value.status_code == 404
 
-    async def test_create_order_insufficient_stock(self, order_service, mock_product_repo):
+    async def test_create_order_insufficient_stock(
+        self, order_service, mock_product_repo
+    ):
         product = _make_product(stock=0)
         mock_product_repo.get.return_value = product
 
@@ -61,7 +69,9 @@ class TestOrderServiceCreate:
             await order_service.create(user_id=1, data=data)
         assert exc_info.value.status_code == 400
 
-    async def test_create_order_inactive_product(self, order_service, mock_product_repo):
+    async def test_create_order_inactive_product(
+        self, order_service, mock_product_repo
+    ):
         product = _make_product(is_active=False)
         mock_product_repo.get.return_value = product
 

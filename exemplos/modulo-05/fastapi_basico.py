@@ -9,35 +9,38 @@ Executar: uvicorn fastapi_basico:app --reload
 Docs:     http://localhost:8000/docs
 """
 
+import time
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Annotated
 from uuid import UUID, uuid4
-import time
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-
 # =============================================================================
 # Pydantic Models (equivalente a DTOs/ViewModels com validação automática)
 # =============================================================================
 
+
 class ProductCreate(BaseModel):
     """Request body para criação — sem id (gerado pelo servidor)."""
+
     name: str = Field(min_length=1, max_length=100, examples=["Notebook"])
     price: float = Field(gt=0, examples=[4999.90])
 
 
 class ProductUpdate(BaseModel):
     """Request body para atualização parcial."""
+
     name: str | None = Field(default=None, min_length=1, max_length=100)
     price: float | None = Field(default=None, gt=0)
 
 
 class ProductResponse(BaseModel):
     """Response — inclui campos gerados pelo servidor."""
+
     id: UUID
     name: str
     price: float
@@ -47,6 +50,7 @@ class ProductResponse(BaseModel):
 # =============================================================================
 # Repository (camada de dados — em memória para simplicidade)
 # =============================================================================
+
 
 class ProductRepository:
     """Repositório in-memory — em produção seria SQLAlchemy/asyncpg."""
@@ -85,6 +89,7 @@ class ProductRepository:
 # Service (regras de negócio — orquestra o repository)
 # =============================================================================
 
+
 class ProductService:
     def __init__(self, repo: ProductRepository) -> None:
         self.repo = repo
@@ -108,7 +113,9 @@ def get_repository() -> ProductRepository:
     return _repo
 
 
-def get_service(repo: Annotated[ProductRepository, Depends(get_repository)]) -> ProductService:
+def get_service(
+    repo: Annotated[ProductRepository, Depends(get_repository)],
+) -> ProductService:
     """Cadeia de dependências: endpoint → service → repository."""
     return ProductService(repo)
 
@@ -121,6 +128,7 @@ RepoDep = Annotated[ProductRepository, Depends(get_repository)]
 # =============================================================================
 # Lifespan (equivalente a IHostedService / startup-shutdown em ASP.NET)
 # =============================================================================
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -174,6 +182,7 @@ async def value_error_handler(request: Request, exc: ValueError):
 # =============================================================================
 # Endpoints CRUD
 # =============================================================================
+
 
 @app.get("/products", response_model=list[ProductResponse])
 def list_products(repo: RepoDep):

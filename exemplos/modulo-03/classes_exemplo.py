@@ -12,12 +12,13 @@ from dataclasses import dataclass, field
 from typing import Protocol, Self
 from uuid import UUID, uuid4
 
-
 # --- Dataclass (equivalente a record em C# / record em Java 16+) ---
+
 
 @dataclass
 class Product:
     """Dataclass gera __init__, __repr__, __eq__ automaticamente."""
+
     name: str
     price: float
     id: UUID = field(default_factory=uuid4)  # valor padrão com factory
@@ -40,14 +41,17 @@ class Product:
 # --- Protocol (tipagem estrutural — equivalente a duck typing tipado) ---
 # Diferente de ABC: não precisa herdar, basta ter os métodos certos.
 
+
 class Repository(Protocol):
     """Interface estrutural — qualquer classe com esses métodos é compatível."""
+
     def add(self, product: Product) -> None: ...
     def get_by_id(self, id: UUID) -> Product | None: ...
     def list_all(self) -> list[Product]: ...
 
 
 # --- ABC (classe abstrata — equivalente a abstract class em C#/Java) ---
+
 
 class BaseRepository(ABC):
     """Classe abstrata com método template — força implementação nas filhas."""
@@ -64,6 +68,7 @@ class BaseRepository(ABC):
 
 
 # --- Implementação concreta com @property, @classmethod, @staticmethod ---
+
 
 class InMemoryProductRepository(BaseRepository):
     """Repositório em memória — implementa ABC e satisfaz Protocol."""
@@ -111,6 +116,7 @@ class InMemoryProductRepository(BaseRepository):
 
 
 # --- Função que aceita Protocol (tipagem estrutural) ---
+
 
 def listar_produtos(repo: Repository) -> None:
     """Aceita QUALQUER objeto com add/get_by_id/list_all — sem herança."""

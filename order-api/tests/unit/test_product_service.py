@@ -1,6 +1,6 @@
 """Testes unitários — ProductService."""
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -28,7 +28,9 @@ class TestProductServiceCreate:
 
 
 class TestProductServiceGetById:
-    async def test_get_from_db_on_cache_miss(self, product_service, mock_product_repo, mock_redis):
+    async def test_get_from_db_on_cache_miss(
+        self, product_service, mock_product_repo, mock_redis
+    ):
         product_mock = MagicMock()
         product_mock.id = 1
         product_mock.name = "Widget"
@@ -48,7 +50,9 @@ class TestProductServiceGetById:
 
 
 class TestProductServiceUpdate:
-    async def test_update_invalidates_cache(self, product_service, mock_product_repo, mock_redis):
+    async def test_update_invalidates_cache(
+        self, product_service, mock_product_repo, mock_redis
+    ):
         product_mock = MagicMock()
         product_mock.id = 1
         mock_product_repo.get.return_value = product_mock

@@ -3,7 +3,12 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from order_api.api.deps import get_current_user, get_order_service, require_role
-from order_api.domain.schemas.order import OrderCreate, OrderResponse, OrderUpdate, PaginatedOrderResponse
+from order_api.domain.schemas.order import (
+    OrderCreate,
+    OrderResponse,
+    OrderUpdate,
+    PaginatedOrderResponse,
+)
 from order_api.services.order_service import OrderService
 
 router = APIRouter()
@@ -47,11 +52,17 @@ async def get_order(
     """Busca pedido por ID."""
     order = await service.get_by_id(order_id)
     if not order:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pedido não encontrado")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Pedido não encontrado"
+        )
 
     # Usuário comum só vê seus próprios pedidos
-    if current_user.get("role") != "admin" and order.user_id != int(current_user["sub"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso negado")
+    if current_user.get("role") != "admin" and order.user_id != int(
+        current_user["sub"]
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Acesso negado"
+        )
 
     return order
 
@@ -65,7 +76,9 @@ async def update_order_status(
 ):
     """Atualiza status do pedido (admin only)."""
     if not data.status:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Status é obrigatório")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Status é obrigatório"
+        )
     return await service.update_status(order_id, data.status)
 
 
@@ -78,9 +91,15 @@ async def cancel_order(
     """Cancela um pedido (devolve estoque)."""
     order = await service.get_by_id(order_id)
     if not order:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Pedido não encontrado")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Pedido não encontrado"
+        )
 
-    if current_user.get("role") != "admin" and order.user_id != int(current_user["sub"]):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Acesso negado")
+    if current_user.get("role") != "admin" and order.user_id != int(
+        current_user["sub"]
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Acesso negado"
+        )
 
     return await service.cancel(order_id)

@@ -36,12 +36,18 @@ class ProductService:
 
         # Popula cache
         if product:
-            await self._redis.setex(cache_key, CACHE_TTL, json.dumps({"id": product.id, "name": product.name}))
+            await self._redis.setex(
+                cache_key,
+                CACHE_TTL,
+                json.dumps({"id": product.id, "name": product.name}),
+            )
             logger.debug("Cache MISS → populated: %s", cache_key)
 
         return product
 
-    async def get_all(self, skip: int = 0, limit: int = 100) -> tuple[list[Product], int]:
+    async def get_all(
+        self, skip: int = 0, limit: int = 100
+    ) -> tuple[list[Product], int]:
         """Lista produtos paginados."""
         products = await self._repo.get_all(skip=skip, limit=limit)
         total = await self._repo.count()
@@ -57,7 +63,9 @@ class ProductService:
             category=data.category,
         )
         product = await self._repo.create(product)
-        logger.info("Product created", extra={"custom_dimensions": {"product_id": product.id}})
+        logger.info(
+            "Product created", extra={"custom_dimensions": {"product_id": product.id}}
+        )
         return product
 
     async def update(self, product_id: int, data: ProductUpdate) -> Product:
@@ -66,7 +74,9 @@ class ProductService:
         if not product:
             from fastapi import HTTPException, status
 
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Produto não encontrado")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Produto não encontrado"
+            )
 
         update_data = data.model_dump(exclude_unset=True)
         for field, value in update_data.items():
@@ -76,7 +86,10 @@ class ProductService:
 
         # Invalida cache
         await self._redis.delete(f"{CACHE_PREFIX}:{product_id}")
-        logger.info("Product updated + cache invalidated", extra={"custom_dimensions": {"product_id": product_id}})
+        logger.info(
+            "Product updated + cache invalidated",
+            extra={"custom_dimensions": {"product_id": product_id}},
+        )
 
         return product
 
@@ -86,11 +99,17 @@ class ProductService:
         if not product:
             from fastapi import HTTPException, status
 
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Produto não encontrado")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Produto não encontrado"
+            )
 
         await self._repo.delete(product)
         await self._redis.delete(f"{CACHE_PREFIX}:{product_id}")
-        logger.info("Product deleted", extra={"custom_dimensions": {"product_id": product_id}})
+        logger.info(
+            "Product deleted", extra={"custom_dimensions": {"product_id": product_id}}
+        )
 
-    async def search_by_category(self, category: str, skip: int = 0, limit: int = 100) -> list[Product]:
+    async def search_by_category(
+        self, category: str, skip: int = 0, limit: int = 100
+    ) -> list[Product]:
         return await self._repo.search_by_category(category, skip=skip, limit=limit)

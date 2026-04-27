@@ -16,4 +16,6 @@ class User(TimestampMixin, Base):
     role: Mapped[str] = mapped_column(String(50), default="user")
     is_active: Mapped[bool] = mapped_column(default=True)
 
-    orders: Mapped[list["Order"]] = relationship(back_populates="user", lazy="selectin")  # noqa: F821
+    orders: Mapped[list["Order"]] = relationship(
+        back_populates="user", lazy="selectin"
+    )  # noqa: F821

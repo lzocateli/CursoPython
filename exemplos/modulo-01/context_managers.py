@@ -7,25 +7,29 @@ Demonstra: __enter__/__exit__ (equivalente a IDisposable/try-with-resources),
 
 import asyncio
 import time
-from contextlib import contextmanager, asynccontextmanager
-
+from contextlib import asynccontextmanager, contextmanager
 
 # --- Hierarquia de exceções customizada ---
+
 
 class AppError(Exception):
     """Exceção base da aplicação — todas herdam desta."""
 
+
 class NotFoundError(AppError):
     """Recurso não encontrado (equivalente a NotFoundException em C#/Java)."""
 
+
 class ValidationError(AppError):
     """Erro de validação de dados de entrada."""
+
     def __init__(self, campo: str, mensagem: str):
         self.campo = campo
         super().__init__(f"Validação falhou em '{campo}': {mensagem}")
 
 
 # --- Context Manager via classe (protocolo __enter__/__exit__) ---
+
 
 class Cronometro:
     """Mede tempo de execução de um bloco — similar a using/Stopwatch em C#."""
@@ -48,6 +52,7 @@ class Cronometro:
 
 # --- Context Manager via decorator (mais conciso) ---
 
+
 @contextmanager
 def transacao_fake(nome: str):
     """Simula begin/commit/rollback — padrão muito usado com bancos de dados."""
@@ -61,6 +66,7 @@ def transacao_fake(nome: str):
 
 
 # --- Async Context Manager (para recursos async como conexões HTTP/DB) ---
+
 
 @asynccontextmanager
 async def sessao_http_fake(base_url: str):
@@ -81,7 +87,7 @@ async def demo_async():
 if __name__ == "__main__":
     # Context manager por classe
     with Cronometro("cálculo pesado"):
-        total = sum(i ** 2 for i in range(500_000))
+        total = sum(i**2 for i in range(500_000))
         print(f"  Resultado: {total}")
 
     # Context manager por decorator

@@ -11,8 +11,8 @@ import asyncio
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-
 # --- Simulação de I/O (como chamada HTTP ou query ao banco) ---
+
 
 async def buscar_dados(servico: str, delay: float) -> dict:
     """Simula chamada async a um serviço externo."""
@@ -22,6 +22,7 @@ async def buscar_dados(servico: str, delay: float) -> dict:
 
 
 # --- 1. Sequencial vs Concorrente (asyncio.gather) ---
+
 
 async def benchmark_sequencial():
     """Executa chamadas uma após a outra — tempo total = soma dos delays."""
@@ -50,6 +51,7 @@ async def benchmark_concorrente():
 # --- 2. TaskGroup (concorrência estruturada — Python 3.11+) ---
 # Equivalente a Task.WhenAll com cancelamento automático em caso de erro.
 
+
 async def demo_taskgroup():
     """TaskGroup: se qualquer task falhar, todas são canceladas."""
     inicio = time.perf_counter()
@@ -72,6 +74,7 @@ async def demo_taskgroup():
 
 # --- 3. Código bloqueante em thread (run_in_executor) ---
 # Para quando você PRECISA chamar código sync (ex: lib sem suporte async).
+
 
 def operacao_bloqueante_sync(nome: str, delay: float) -> str:
     """Simula operação CPU-bound ou lib sync — USA time.sleep (bloqueante!)."""
@@ -99,6 +102,7 @@ async def demo_executor():
 
 
 # --- Main: executa todos os benchmarks ---
+
 
 async def main():
     print("=" * 50)

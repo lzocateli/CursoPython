@@ -30,9 +30,13 @@ def create_access_token(
 ) -> str:
     """Cria um JWT access token."""
     to_encode = data.copy()
-    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=settings.jwt_access_token_expire_minutes))
+    expire = datetime.utcnow() + (
+        expires_delta or timedelta(minutes=settings.jwt_access_token_expire_minutes)
+    )
     to_encode.update({"exp": expire, "type": "access"})
-    return jwt.encode(to_encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    return jwt.encode(
+        to_encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
+    )
 
 
 def create_refresh_token(
@@ -42,15 +46,21 @@ def create_refresh_token(
 ) -> str:
     """Cria um JWT refresh token."""
     to_encode = data.copy()
-    expire = datetime.utcnow() + (expires_delta or timedelta(minutes=settings.jwt_refresh_token_expire_minutes))
+    expire = datetime.utcnow() + (
+        expires_delta or timedelta(minutes=settings.jwt_refresh_token_expire_minutes)
+    )
     to_encode.update({"exp": expire, "type": "refresh"})
-    return jwt.encode(to_encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    return jwt.encode(
+        to_encode, settings.jwt_secret_key, algorithm=settings.jwt_algorithm
+    )
 
 
 def decode_token(token: str, settings: Settings) -> dict:
     """Decodifica e valida um JWT."""
     try:
-        return jwt.decode(token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm])
+        return jwt.decode(
+            token, settings.jwt_secret_key, algorithms=[settings.jwt_algorithm]
+        )
     except JWTError as e:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -66,7 +76,9 @@ async def get_current_user(
     """Dependency — extrai e valida o usuário do JWT."""
     payload = decode_token(token, settings)
     if payload.get("type") != "access":
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token type inválido")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Token type inválido"
+        )
     return payload
 
 
@@ -75,7 +87,9 @@ def require_role(role: str):
 
     async def _check_role(current_user: dict = Depends(get_current_user)) -> dict:
         if current_user.get("role") != role:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Permissão insuficiente")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Permissão insuficiente"
+            )
         return current_user
 
     return _check_role

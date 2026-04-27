@@ -2,8 +2,13 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from order_api.api.deps import get_current_user, get_product_service, require_role
-from order_api.domain.schemas.product import PaginatedProductResponse, ProductCreate, ProductResponse, ProductUpdate
+from order_api.api.deps import get_product_service, require_role
+from order_api.domain.schemas.product import (
+    PaginatedProductResponse,
+    ProductCreate,
+    ProductResponse,
+    ProductUpdate,
+)
 from order_api.services.product_service import ProductService
 
 router = APIRouter()
@@ -19,7 +24,9 @@ async def list_products(
     """Lista produtos paginados, com filtro opcional por categoria."""
     if category:
         products = await service.search_by_category(category, skip=skip, limit=limit)
-        return PaginatedProductResponse(items=products, total=len(products), skip=skip, limit=limit)
+        return PaginatedProductResponse(
+            items=products, total=len(products), skip=skip, limit=limit
+        )
 
     products, total = await service.get_all(skip=skip, limit=limit)
     return PaginatedProductResponse(items=products, total=total, skip=skip, limit=limit)
@@ -33,7 +40,9 @@ async def get_product(
     """Busca produto por ID (com cache)."""
     product = await service.get_by_id(product_id)
     if not product:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Produto não encontrado")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Produto não encontrado"
+        )
     return product
 
 

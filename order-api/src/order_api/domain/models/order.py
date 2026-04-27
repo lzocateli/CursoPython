@@ -16,7 +16,9 @@ class Order(TimestampMixin, Base):
     total: Mapped[float] = mapped_column(Numeric(10, 2), default=0)
 
     user: Mapped["User"] = relationship(back_populates="orders")  # noqa: F821
-    items: Mapped[list["OrderItem"]] = relationship(back_populates="order", lazy="selectin", cascade="all, delete-orphan")
+    items: Mapped[list["OrderItem"]] = relationship(
+        back_populates="order", lazy="selectin", cascade="all, delete-orphan"
+    )
 
 
 class OrderItem(Base):
@@ -24,7 +26,9 @@ class OrderItem(Base):
     __table_args__ = {"schema": DB_SCHEMA}
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    order_id: Mapped[int] = mapped_column(ForeignKey(f"{DB_SCHEMA}.orders.id", ondelete="CASCADE"))
+    order_id: Mapped[int] = mapped_column(
+        ForeignKey(f"{DB_SCHEMA}.orders.id", ondelete="CASCADE")
+    )
     product_id: Mapped[int] = mapped_column(ForeignKey(f"{DB_SCHEMA}.products.id"))
     quantity: Mapped[int] = mapped_column(default=1)
     unit_price: Mapped[float] = mapped_column(Numeric(10, 2))

@@ -22,7 +22,9 @@ async def init_redis(settings: Settings) -> None:
         decode_responses=True,
     )
     await _redis.ping()
-    logger.info("Redis connected", extra={"custom_dimensions": {"host": settings.redis_host}})
+    logger.info(
+        "Redis connected", extra={"custom_dimensions": {"host": settings.redis_host}}
+    )
 
 
 async def close_redis() -> None:

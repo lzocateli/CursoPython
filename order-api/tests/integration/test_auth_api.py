@@ -1,10 +1,12 @@
 """Testes de integração — Auth API."""
 
 import pytest
-from httpx import ASGITransport, AsyncClient
+from httpx import AsyncClient
 
 
-@pytest.mark.skip(reason="Requer stack completa (DB + Redis). Executar com docker compose up.")
+@pytest.mark.skip(
+    reason="Requer stack completa (DB + Redis). Executar com docker compose up."
+)
 class TestAuthAPI:
     """Testes end-to-end dos endpoints de autenticação.
 

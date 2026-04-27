@@ -7,6 +7,7 @@ Inclui exemplos de custom_dimensions e consultas KQL.
 """
 
 import logging
+
 from azure.monitor.opentelemetry import configure_azure_monitor
 
 
@@ -37,11 +38,13 @@ def exemplo_logs() -> None:
     # Log com dimensões customizadas — permite filtrar no KQL
     logger.info(
         "Pedido criado",
-        extra={"custom_dimensions": {
-            "order_id": "12345",
-            "user_id": "42",
-            "total": "299.90",
-        }},
+        extra={
+            "custom_dimensions": {
+                "order_id": "12345",
+                "user_id": "42",
+                "total": "299.90",
+            }
+        },
     )
 
     # Log de erro com exceção — gera entrada em exceptions no App Insights
