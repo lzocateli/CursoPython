@@ -4,6 +4,25 @@
 >
 > **Abordagem:** Prática e direta — sem repetir conceitos de programação que o aluno já domina. Foco nas diferenças, idiomas e ecossistema Python.
 
+### Ambiente de Desenvolvimento
+
+| Item              | Valor                                                                 |
+|-------------------|-----------------------------------------------------------------------|
+| **SO**            | Windows 11                                                            |
+| **Shell**         | PowerShell 7+ (todos os comandos do curso usam sintaxe PowerShell)    |
+| **Dados Docker**  | `$env:APPDATA\order-api\` (bind mounts fora do projeto)             |
+| **Caminho real**  | `C:\Users\<user>\AppData\Roaming\order-api\`                    |
+
+> **Por que `$env:APPDATA`?** Manter os dados persistidos dos containers (SQL Server, Oracle, Redis, CloudBeaver) **fora da árvore do projeto** evita que dados binários pesados entrem no git, no build context do Docker e no indexador do VS Code. O `docker-compose.yml` usa a variável de ambiente `DATA_DIR` para resolver o caminho.
+>
+> Para criar a pasta de dados:
+> ```powershell
+> New-Item -ItemType Directory -Path "$env:APPDATA\order-api\sqlserver",
+>     "$env:APPDATA\order-api\oracle",
+>     "$env:APPDATA\order-api\redis",
+>     "$env:APPDATA\order-api\cloudbeaver" -Force
+> ```
+
 ---
 
 ## Índice de Módulos
@@ -496,9 +515,9 @@ order-api/
 ├── .env                        # Credenciais REAIS do Azure SDK + senhas locais de containers.
 │                               # NUNCA versionado (.gitignore + .dockerignore).
 │
-├── .dockerignore               # Exclui do build context: .env, .git, data/, __pycache__, .venv, tests/
+├── .dockerignore               # Exclui do build context: .env, .git, __pycache__, .venv, tests/
 │
-├── .gitignore                  # Exclui do git: .env, data/, .venv, __pycache__, *.pyc, .mypy_cache/
+├── .gitignore                  # Exclui do git: .env, .venv, __pycache__, *.pyc, .mypy_cache/
 │
 ├── README.md                   # Documentação: pré-requisitos, setup, como rodar, arquitetura, endpoints
 │
@@ -524,21 +543,14 @@ order-api/
 │   └── versions/               # Arquivos de migration (um por alteração de schema).
 │       └── 001_initial.py      # Migration inicial: cria tabelas users, products, orders, order_items.
 │
-├── data/                       # ── DADOS PERSISTIDOS (bind mount dos containers) ──
-│   │                           # Tudo dentro de data/ está no .gitignore.
-│   │                           # Permite `docker compose down` e `up` sem perder dados.
-│   │
-│   ├── sqlserver/              # Dados do SQL Server (mdf/ldf).
-│   │                           # Montado em: /var/opt/mssql/data
-│   │
-│   ├── oracle/                 # Dados do Oracle (datafiles, redo logs).
-│   │                           # Montado em: /opt/oracle/oradata
-│   │
-│   ├── redis/                  # Dados do Redis (dump.rdb, appendonly.aof).
-│   │                           # Montado em: /data
-│   │
-│   └── cloudbeaver/            # Workspace do CloudBeaver (conexões salvas, configurações).
-│                               # Montado em: /opt/cloudbeaver/workspace
+│                               # ── DADOS PERSISTIDOS (fora do projeto) ──
+│                               # Os bind mounts apontam para $env:APPDATA\order-api\:
+│                               #   sqlserver/   → /var/opt/mssql/data
+│                               #   oracle/      → /opt/oracle/oradata
+│                               #   redis/       → /data
+│                               #   cloudbeaver/ → /opt/cloudbeaver/workspace
+│                               # Configurado via variável DATA_DIR no docker-compose.yml.
+│                               # Dados NUNCA ficam dentro da árvore do projeto.
 │
 ├── src/                        # ── CÓDIGO-FONTE ──
 │   └── order_api/              # Pacote principal da aplicação.
@@ -817,7 +829,7 @@ Request HTTP
 12. **CloudBeaver** — UI web para consultar e visualizar dados:
     - Acessível em `http://localhost:8978`
     - Conexões pré-configuradas para SQL Server e Oracle
-    - Workspace persistido em `./data/cloudbeaver/`
+    - Workspace persistido em `$env:APPDATA\order-api\cloudbeaver\`
     - Navegação de schemas, execução de queries, visualização de relacionamentos
 
 ### Exemplo: Modelo ORM com Schema
@@ -1301,10 +1313,10 @@ class ProductService:
 | Serviço       | Imagem                              | Porta | Bind Mount                   | Propósito                          |
 |---------------|-------------------------------------|-------|------------------------------|------------------------------------|
 | `order-api`   | Build local (multi-stage UV)        | 8000  | `./.env:/app/.env:ro`        | API FastAPI                        |
-| `sqlserver`   | `mcr.microsoft.com/mssql/server:2022-latest` | 1433  | `./data/sqlserver/`, `./scripts/sqlserver/` | SQL Server 2022, schema `order_api` |
-| `oracle`      | `gvenzl/oracle-xe:21-slim`          | 1521  | `./data/oracle/`, `./scripts/oracle/` | Oracle XE 21c, schema `ORDER_API`   |
-| `redis`       | `redis:7-alpine`                    | 6379  | `./data/redis/`              | Redis 7 para cache                 |
-| `cloudbeaver` | `dbeaver/cloudbeaver:latest`        | 8978  | `./data/cloudbeaver/`        | UI web para consultar bancos       |
+| `sqlserver`   | `mcr.microsoft.com/mssql/server:2022-latest` | 1433  | `${DATA_DIR}/sqlserver/`, `./scripts/sqlserver/` | SQL Server 2022, schema `order_api` |
+| `oracle`      | `gvenzl/oracle-xe:21-slim`          | 1521  | `${DATA_DIR}/oracle/`, `./scripts/oracle/` | Oracle XE 21c, schema `ORDER_API`   |
+| `redis`       | `redis:7-alpine`                    | 6379  | `${DATA_DIR}/redis/`         | Redis 7 para cache                 |
+| `cloudbeaver` | `dbeaver/cloudbeaver:latest`        | 8978  | `${DATA_DIR}/cloudbeaver/`   | UI web para consultar bancos       |
 
 ### Scripts de Inicialização de Schema
 
@@ -1321,15 +1333,19 @@ class ProductService:
 
 ### Bind Mounts Completos
 
-| Volume Local              | Container Path                     | Propósito                              |
-|---------------------------|------------------------------------|----------------------------------------|
-| `./data/sqlserver/`       | `/var/opt/mssql/data`              | Dados SQL Server persistidos (mdf/ldf) |
-| `./data/oracle/`          | `/opt/oracle/oradata`              | Dados Oracle persistidos (datafiles)   |
-| `./data/redis/`           | `/data`                            | Dados Redis persistidos (RDB/AOF)      |
-| `./data/cloudbeaver/`     | `/opt/cloudbeaver/workspace`       | Configs e conexões do CloudBeaver      |
-| `./scripts/sqlserver/`    | Init entrypoint do SQL Server      | Script de criação de schema            |
-| `./scripts/oracle/`       | Init entrypoint do Oracle          | Script de criação de schema            |
-| `./.env`                  | `/app/.env:ro`                     | Credenciais Azure SDK (read-only)      |
+| Volume Local                       | Container Path                     | Propósito                              |
+|------------------------------------|------------------------------------|-----------------------------------------|
+| `${DATA_DIR}/sqlserver/`           | `/var/opt/mssql/data`              | Dados SQL Server persistidos (mdf/ldf) |
+| `${DATA_DIR}/oracle/`              | `/opt/oracle/oradata`              | Dados Oracle persistidos (datafiles)   |
+| `${DATA_DIR}/redis/`               | `/data`                            | Dados Redis persistidos (RDB/AOF)      |
+| `${DATA_DIR}/cloudbeaver/`         | `/opt/cloudbeaver/workspace`       | Configs e conexões do CloudBeaver      |
+| `./scripts/sqlserver/`             | Init entrypoint do SQL Server      | Script de criação de schema            |
+| `./scripts/oracle/`                | Init entrypoint do Oracle          | Script de criação de schema            |
+| `./.env`                           | `/app/.env:ro`                     | Credenciais Azure SDK (read-only)      |
+
+> **`DATA_DIR`** é definido no `.env` como `DATA_DIR=${APPDATA}/order-api` (resolvido pelo PowerShell).
+> No `docker-compose.yml`, os volumes usam `${DATA_DIR}` para montar os dados.
+> Em PowerShell, `$env:APPDATA` resolve para `C:\Users\<user>\AppData\Roaming`.
 
 ### `.env` — Conteúdo e Propósito
 
@@ -1343,6 +1359,10 @@ AZURE_KEYVAULT_URL=https://meu-vault.vault.azure.net/
 
 # === Application Insights ===
 APPLICATIONINSIGHTS_CONNECTION_STRING=InstrumentationKey=xxx;IngestionEndpoint=https://...
+
+# === Diretório de dados persistidos (bind mounts) ===
+# Resolvido pelo PowerShell: $env:APPDATA resolve para C:\Users\<user>\AppData\Roaming
+DATA_DIR=${APPDATA}/order-api
 
 # === Config local do Docker Compose (senhas dos containers) ===
 SQLSERVER_SA_PASSWORD=YourStr0ng!Pass
@@ -1474,11 +1494,6 @@ CursoPython/
     ├── alembic/
     │   ├── env.py
     │   └── versions/
-    ├── data/                       # Bind mounts (no .gitignore)
-    │   ├── sqlserver/
-    │   ├── oracle/
-    │   ├── redis/
-    │   └── cloudbeaver/
     ├── src/order_api/
     │   ├── __init__.py
     │   ├── main.py
@@ -1575,7 +1590,7 @@ Após implementar o projeto completo, verificar:
 | **JWT local**                    | Implementado do zero para fins didáticos (sem IDP externo no projeto base)   |
 | **Docker Compose**              | Stack auto-contida para dev local — zero dependência de infra externa         |
 | **Bind mount do .env**          | Segurança — dados sensíveis nunca entram no build da imagem                   |
-| **Bind mount de dados**         | `./data/` para persistência de SQL Server, Oracle, Redis e CloudBeaver       |
+| **Bind mount de dados**         | `$env:APPDATA\order-api\` — dados fora do projeto, via `DATA_DIR` no `.env` |
 | **Azure Key Vault real**        | `.env` contém APENAS creds do Service Principal; segredos da app no Vault    |
 | **App Insights real**           | `azure-monitor-opentelemetry` como distro OpenTelemetry, connection string no Key Vault |
 | **Schemas dedicados**           | `order_api` (SQL Server) e `ORDER_API` (Oracle) — nunca usar `dbo`/`SYS`    |
@@ -1587,9 +1602,10 @@ Após implementar o projeto completo, verificar:
 ## Pré-requisitos do Aluno
 
 ### Obrigatórios
+- **Windows 11** com **PowerShell 7+** (terminal padrão do curso)
 - Docker Desktop instalado e rodando
 - Python 3.12+ instalado
-- UV instalado (`winget install astral-sh.uv` ou equivalente)
+- UV instalado (`winget install astral-sh.uv`)
 - Git instalado
 - VS Code (recomendado) com extensões Python e Docker
 
