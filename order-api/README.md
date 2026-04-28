@@ -40,14 +40,18 @@ Copy-Item .env.example .env
 ### 3. Subir a stack
 
 ```powershell
+# Opcional: forca imagem alternativa se sua imagem custom Oracle nao estiver disponivel
+# $env:ORACLE_IMAGE="gvenzl/oracle-free:23-slim"
+
+docker compose pull
 docker compose up --build -d
 ```
 
 ### 4. Verificar
 
-- Swagger UI: http://localhost:8000/docs
-- Health Check: http://localhost:8000/health
-- CloudBeaver: http://localhost:8978
+- Swagger UI: <http://localhost:8000/docs>
+- Health Check: <http://localhost:8000/health>
+- CloudBeaver: <http://localhost:8978>
 
 ## Desenvolvimento Local (sem Docker)
 
@@ -71,11 +75,13 @@ API (routers) → Services (regras) → Repositories (queries) → Infra (databa
 ## Endpoints Principais
 
 ### Auth
+
 - `POST /api/v1/auth/register` — Registrar usuário
 - `POST /api/v1/auth/login` — Login (retorna JWT)
 - `POST /api/v1/auth/refresh` — Renovar token
 
 ### Products (admin: create/update/delete)
+
 - `GET /api/v1/products` — Listar (paginado, filtro por categoria)
 - `GET /api/v1/products/{id}` — Detalhe (com cache)
 - `POST /api/v1/products` — Criar
@@ -83,6 +89,7 @@ API (routers) → Services (regras) → Repositories (queries) → Infra (databa
 - `DELETE /api/v1/products/{id}` — Remover
 
 ### Orders (autenticado)
+
 - `GET /api/v1/orders` — Listar (user: próprios, admin: todos)
 - `POST /api/v1/orders` — Criar pedido
 - `GET /api/v1/orders/{id}` — Detalhe

@@ -1,20 +1,27 @@
 -- scripts/oracle/init.sql
 -- Executado automaticamente no primeiro docker compose up.
--- Cria tablespace ORDER_DATA e user/schema ORDER_API.
+-- Mantem compatibilidade com imagens Oracle custom e oficiais.
 
--- Tablespace dedicado
-CREATE TABLESPACE order_data
-    DATAFILE '/opt/oracle/oradata/ORDER_DATA01.dbf'
-    SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 1G;
+-- Cria tablespace apenas se ainda nao existir
+DECLARE
+    v_count NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO v_count
+    FROM dba_tablespaces
+    WHERE tablespace_name = 'ORDER_DATA';
 
--- User/schema dedicado (no Oracle, user = schema)
-CREATE USER order_api IDENTIFIED BY "OrderApiStr0ng"
-    DEFAULT TABLESPACE order_data
-    QUOTA UNLIMITED ON order_data;
+    IF v_count = 0 THEN
+        EXECUTE IMMEDIATE q'[
+            CREATE TABLESPACE order_data
+            DATAFILE '/opt/oracle/oradata/ORDER_DATA01.dbf'
+            SIZE 100M AUTOEXTEND ON NEXT 50M MAXSIZE 1G
+        ]';
+    END IF;
+END;
+/
 
--- Permissões mínimas
-GRANT CREATE SESSION TO order_api;
-GRANT CREATE TABLE TO order_api;
-GRANT CREATE SEQUENCE TO order_api;
-GRANT CREATE VIEW TO order_api;
-GRANT CREATE PROCEDURE TO order_api;
+-- Nao cria usuario aqui para evitar senha hardcoded e conflitos.
+-- O usuario/order schema deve ser criado via variaveis de ambiente:
+-- ORACLE_USER e ORACLE_USER_PASSWORD.
+
+-- Permissoes sao concedidas pelo entrypoint custom quando ORACLE_USER e definido.
